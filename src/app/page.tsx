@@ -67,6 +67,10 @@ export default function HomePage() {
     contact,
     skills,
     featuredProjects,
+    additionalProjects,
+    experience,
+    education,
+    recognition,
     contribution,
     credits,
   } = portfolioData;
@@ -125,6 +129,68 @@ export default function HomePage() {
                   <ProjectCard key={project.slug} project={project} />
                 ))}
               </div>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {additionalProjects.map((project) => (
+                  <article key={project.title} className="glass-soft flex flex-col gap-3 rounded-2xl p-5">
+                    <div className="flex flex-col gap-1">
+                      <p className="text-xs font-medium text-red-300">{project.category}</p>
+                      <h3 className="text-lg font-semibold tracking-tight">{project.title}</h3>
+                      <p className="text-xs text-muted-foreground">{project.context}</p>
+                    </div>
+                    <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
+                    {project.links.length > 0 && (
+                      <div className="flex flex-wrap gap-x-4 gap-y-1">
+                        {project.links.map((link) => (
+                          <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer"
+                            aria-label={`${link.label} – ${project.title}`}
+                            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-red-300 transition-colors hover:text-red-200">
+                            {link.label} <ExternalArrowIcon />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </RevealSection>
+
+            <RevealSection id="experience" labelledBy="experience-heading" className="flex flex-col gap-6">
+              <SectionHeading id="experience-heading" prefix="Work " accent="experience." />
+              <div className="glass-soft divide-y divide-white/10 rounded-2xl px-5 sm:px-6">
+                {experience.map((item) => (
+                  <article key={item.company} className="flex flex-col gap-2 py-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <h3 className="text-lg font-semibold">{item.company}</h3>
+                      <span className="font-gothic text-xs text-muted-foreground">{item.date}</span>
+                    </div>
+                    <p className="text-sm font-medium text-red-300">{item.role}</p>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{item.description}</p>
+                  </article>
+                ))}
+              </div>
+              <div className="glass-soft flex flex-col gap-2 rounded-2xl p-5 sm:p-6">
+                <p className="font-gothic text-sm text-red-300">Education</p>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="text-lg font-semibold">{education.institution}</h3>
+                </div>
+                <p className="text-sm text-foreground">{education.degree}</p>
+                <p className="text-sm text-muted-foreground">{education.date} · {education.location}</p>
+              </div>
+            </RevealSection>
+
+            <RevealSection id="recognition" labelledBy="recognition-heading" className="flex flex-col gap-6">
+              <SectionHeading id="recognition-heading" prefix="Recognition & " accent="milestones." />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {recognition.map((item) => (
+                  <article key={item.title} className="glass-soft flex flex-col gap-2 rounded-2xl p-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <h3 className="font-semibold leading-snug">{item.title}</h3>
+                      {item.date && <span className="font-gothic text-xs text-red-300">{item.date}</span>}
+                    </div>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{item.detail}</p>
+                  </article>
+                ))}
+              </div>
             </RevealSection>
 
             <RevealSection id="gallery" labelledBy="gallery-heading" className="flex flex-col gap-6">
@@ -162,16 +228,18 @@ export default function HomePage() {
               />
               <div className="mt-2 flex flex-col gap-6">
                 {skills.groups.map((group) => (
-                  <div key={group.category} className="flex flex-wrap gap-3">
+                  <div key={group.category} className="flex flex-col gap-3">
+                    <h3 className="font-gothic text-sm text-muted-foreground">{group.category}</h3>
+                    <div className="flex flex-wrap gap-3">
                     {group.items.map((skill) => {
                       const content = (
                         <span className="inline-flex h-[34px] items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 text-sm font-medium text-foreground/90 transition-all duration-200 hover:border-red-500/45 hover:bg-red-500/15">
-                          <SkillIcon iconKey={skill.iconKey} />
+                          {"iconKey" in skill && skill.iconKey && <SkillIcon iconKey={skill.iconKey} />}
                           <span>{skill.name}</span>
                         </span>
                       );
 
-                      return skill.href ? (
+                      return "href" in skill && skill.href ? (
                         <a
                           key={skill.name}
                           href={skill.href}
@@ -187,6 +255,7 @@ export default function HomePage() {
                         </span>
                       );
                     })}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -195,7 +264,7 @@ export default function HomePage() {
             <RevealSection id="contact" labelledBy="contact-heading" className="flex flex-col gap-4">
               <SectionHeading id="contact-heading" prefix="Get in " accent="touch." />
               <p className="text-[17px] leading-relaxed text-muted-foreground sm:text-[18px]">
-                Have a project in mind or need a teammate for a hackathon? I’d love to hear from you.
+                Building something in AI, software, or brand strategy? I’d love to connect about internships, projects, hackathons, and collaborations.
               </p>
               <div className="grid grid-cols-2 gap-2 max-sm:[&>a:last-child]:col-span-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
                 {contact.links.map((link) => (
@@ -258,7 +327,7 @@ export default function HomePage() {
                     rel="noopener noreferrer"
                     className="text-foreground/85 underline-offset-4 transition-colors hover:text-red-400 hover:underline"
                   >
-                    @parmeshar
+                    Still Building
                   </a>
                 </dd>
 
