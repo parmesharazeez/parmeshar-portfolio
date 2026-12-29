@@ -64,6 +64,7 @@ export const portfolioData = {
 
   nav: [
     { id: "projects", label: "Projects", href: "#projects" },
+    { id: "recognition", label: "Recognition", href: "#recognition" },
     { id: "gallery", label: "Gallery", href: "#gallery" },
     { id: "skills", label: "Skills", href: "#skills" },
     { id: "contact", label: "Contact", href: "#contact" },
@@ -214,6 +215,39 @@ export const portfolioData = {
       },
     ] satisfies ProjectItem[],
   },
+
+  recognition: [
+    {
+      title: "Google Gemini Student Ambassador",
+      detail: "Selected for Google's Gemini student ambassador programme.",
+      date: "2026",
+    },
+    {
+      title: "McKinsey.org Forward",
+      detail: "Accepted into the professional development programme.",
+      date: "Dec 2026",
+    },
+    {
+      title: "Saturnalia · Vibe Coding",
+      detail: "First place at Thapar Institute of Engineering & Technology.",
+      date: "2026",
+    },
+    {
+      title: "Tensor School of CS & AI Bootcamp",
+      detail: "National rank 1; awarded a ₹12 lakh scholarship.",
+      date: "",
+    },
+    {
+      title: "Newton School HeadStart",
+      detail: "Selected from a national pool of over 5,000 applicants.",
+      date: "2026",
+    },
+    {
+      title: "Competitive coding",
+      detail: "Competition wins at TSCA ’26, IISc Bengaluru Junior Code Clash ’23 and HPE CodeWars ’22.",
+      date: "2022 – 2026",
+    },
+  ],
 
   contribution: {
     title: "AgentBus Cockpit",

@@ -67,6 +67,7 @@ export default function HomePage() {
     contact,
     skills,
     featuredProjects,
+    recognition,
     contribution,
     credits,
   } = portfolioData;
@@ -123,6 +124,21 @@ export default function HomePage() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {featuredProjects.items.map((project) => (
                   <ProjectCard key={project.slug} project={project} />
+                ))}
+              </div>
+            </RevealSection>
+
+            <RevealSection id="recognition" labelledBy="recognition-heading" className="flex flex-col gap-6">
+              <SectionHeading id="recognition-heading" prefix="Recognition & " accent="milestones." />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {recognition.map((item) => (
+                  <article key={item.title} className="glass-soft flex flex-col gap-2 rounded-2xl p-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <h3 className="font-semibold leading-snug">{item.title}</h3>
+                      {item.date && <span className="font-gothic text-xs text-red-300">{item.date}</span>}
+                    </div>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{item.detail}</p>
+                  </article>
                 ))}
               </div>
             </RevealSection>
