@@ -52,7 +52,7 @@ export function AnimatedAvatar({ src, alt }: AnimatedAvatarProps) {
         onClick={() => setActiveIdx((prev) => (prev + 1) % EFFECTS.length)}
         aria-label={`Profile avatar (${current.label} animation active — click to switch effect)`}
         title={`Click to switch avatar effect (${current.label})`}
-        className="group relative block size-32 cursor-pointer overflow-visible rounded-2xl border border-white/15 bg-[#0e0b0b] p-0 shadow-[0_12px_36px_-12px_rgba(220,38,38,0.45)] transition-transform duration-500 ease-out hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-500"
+        className="group relative block size-[clamp(6rem,26vw,8rem)] cursor-pointer overflow-visible rounded-2xl border border-white/15 bg-[#0e0b0b] p-0 shadow-[0_12px_36px_-12px_rgba(220,38,38,0.45)] transition-transform duration-500 ease-out hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-500"
       >
         {/* Inner clipped portrait */}
         <span className="relative block size-full overflow-hidden rounded-2xl">
@@ -60,9 +60,8 @@ export function AnimatedAvatar({ src, alt }: AnimatedAvatarProps) {
             src={src}
             alt={alt}
             fill
-            unoptimized
-            priority
-            sizes="128px"
+            preload
+            sizes="(max-width: 492px) 26vw, 128px"
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
 
@@ -99,7 +98,7 @@ export function AnimatedAvatar({ src, alt }: AnimatedAvatarProps) {
         <svg
           viewBox="0 0 144 144"
           aria-hidden="true"
-          className={`pointer-events-none absolute -inset-2 size-[144px] transition-opacity duration-500 ${
+          className={`pointer-events-none absolute -inset-2 size-[calc(100%+1rem)] transition-opacity duration-500 ${
             current.id === "orbit" && !reducedMotion
               ? "opacity-100"
               : "opacity-0"
@@ -123,7 +122,7 @@ export function AnimatedAvatar({ src, alt }: AnimatedAvatarProps) {
         <svg
           viewBox="0 0 140 140"
           aria-hidden="true"
-          className={`pointer-events-none absolute -inset-1.5 size-[140px] transition-opacity duration-500 ${
+          className={`pointer-events-none absolute -inset-1.5 size-[calc(100%+0.75rem)] transition-opacity duration-500 ${
             current.id === "scan" ? "opacity-100" : "opacity-0"
           }`}
         >

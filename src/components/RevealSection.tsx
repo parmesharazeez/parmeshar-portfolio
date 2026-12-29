@@ -32,9 +32,13 @@ export function RevealSection({ id, labelledBy, children, className = "" }: Reve
           }
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0, rootMargin: "120px 0px" }
     );
 
+    // Never hide an already visible section during hydration.
+    if (el.getBoundingClientRect().top >= window.innerHeight) {
+      el.setAttribute("data-visible", "false");
+    }
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -44,7 +48,6 @@ export function RevealSection({ id, labelledBy, children, className = "" }: Reve
       ref={ref}
       id={id}
       aria-labelledby={labelledBy}
-      data-visible="false"
       className={`reveal-section ${className}`}
     >
       {children}

@@ -1,11 +1,10 @@
-import Image from "next/image";
+import { Gallery } from "@/components/Gallery";
 import { AnimatedAvatar } from "@/components/AnimatedAvatar";
-import { BezierMarquee } from "@/components/BezierMarquee";
-import { SkillIcon } from "@/components/BrandIcons";
+import { ExternalArrowIcon, SkillIcon } from "@/components/BrandIcons";
 import { CursorFollower } from "@/components/CursorFollower";
 import { FooterCrowdCanvas } from "@/components/FooterCrowdCanvas";
 import { GitHubCalendar } from "@/components/GitHubCalendar";
-import { PixelBadgeButton, PlaceholderBadgeChip } from "@/components/PixelBadgeButton";
+import { PixelBadgeButton } from "@/components/PixelBadgeButton";
 import { ProjectCard } from "@/components/ProjectCard";
 import { RevealSection } from "@/components/RevealSection";
 import { SessionTimer } from "@/components/SessionTimer";
@@ -25,7 +24,7 @@ function SectionHeading({
   return (
     <h2
       id={id}
-      className="font-dot text-[2rem] leading-[2.4rem] tracking-[-0.02em] text-foreground sm:text-[2.5rem] sm:leading-[3rem]"
+      className="font-dot text-[clamp(1.5rem,7.65vw,2.5rem)] leading-[1.2] tracking-[-0.02em] text-foreground"
     >
       {prefix}
       <span className="text-red-500">{accent}</span>
@@ -51,7 +50,7 @@ function renderTextWithInlineLinks(
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-foreground underline decoration-red-500/60 underline-offset-4 transition-colors hover:text-red-400 hover:decoration-red-400"
+        className="whitespace-nowrap text-foreground underline decoration-red-500/60 underline-offset-4 transition-colors hover:text-red-400 hover:decoration-red-400"
       >
         {part}
       </a>
@@ -68,279 +67,152 @@ export default function HomePage() {
     contact,
     skills,
     featuredProjects,
+    contribution,
     credits,
   } = portfolioData;
-
-  const visibleGalleryItems = gallery.items.filter(
-    (item) => item.src.trim().length > 0 || site.showPlaceholders
-  );
-  const showGallery = visibleGalleryItems.length > 0;
-
-  const activeHeroActions = hero.actions.filter((a) => a.href.trim().length > 0);
-  const activeContactLinks = contact.links.filter((l) => l.href.trim().length > 0);
-  const placeholderContactLinks = site.showEmptyLinkPlaceholders
-    ? contact.links.filter((l) => l.href.trim().length === 0)
-    : [];
-  const showContact = activeContactLinks.length > 0 || placeholderContactLinks.length > 0;
-
-  const visibleSkillsGroups = skills.groups.filter((g) => g.items.length > 0);
-  const showSkills = visibleSkillsGroups.length > 0;
-
-  const visibleProjects = featuredProjects.items;
-  const showProjects = visibleProjects.length > 0;
-
-  const activeNavIds = new Set<string>(["hero"]);
-  if (showGallery) activeNavIds.add("gallery");
-  if (showContact) activeNavIds.add("contact");
-  if (showSkills) activeNavIds.add("skills");
-  if (showProjects) activeNavIds.add("projects");
-
-  const visibleNav = nav.filter((item) => activeNavIds.has(item.id));
-  const hasAvatar = hero.avatar.src.trim().length > 0;
 
   return (
     <>
       <SmoothScroll />
-      <CursorFollower label={site.cursorPillText} />
-
-      <div className="relative z-10 flex min-h-screen w-full flex-col items-center px-4 pt-6 pb-20 sm:px-6">
-        {/* Top bar: Date, Status Indicator, "Today", and Navigation */}
-        <div className="mb-4 w-full max-w-[1392px]">
+      <CursorFollower />
+      <div className="relative z-10 flex min-h-screen w-full flex-col items-center px-3 pt-4 pb-12 sm:px-6 sm:pt-6 sm:pb-20">
+        <div className="mb-2 w-full max-w-[1392px] sm:mb-4">
           <TopBar
-            navItems={visibleNav}
+            navItems={nav}
             subtitle={site.topSubtitle}
             statusAriaLabel={site.statusAriaLabel}
           />
         </div>
 
-        {/* Main centered translucent surface (rounded top, joined cleanly to footer canvas) */}
         <main
           id="main-content"
-          className={`glass flex w-full max-w-[1392px] flex-col items-center px-5 py-8 sm:px-8 sm:py-12 ${
-            site.showEndAnimations
-              ? "rounded-t-3xl rounded-b-none border-b-0"
-              : "rounded-3xl"
-          }`}
+          className="glass flex w-full max-w-[1392px] flex-col items-center rounded-t-3xl border-b-0 px-4 py-7 sm:px-8 sm:py-12"
         >
-          <div className="flex w-full max-w-[720px] flex-col gap-16">
-            {/* 1. Introduction */}
+          <div className="flex w-full max-w-[720px] flex-col gap-11 sm:gap-16">
             <section id="hero" aria-labelledby="hero-heading" className="flex flex-col gap-4">
-              {/* Animated Avatar */}
-              {hasAvatar ? (
-                <AnimatedAvatar src={hero.avatar.src} alt={hero.avatar.alt} />
-              ) : (
-                <div className="card-dot-grid relative flex size-32 flex-col items-center justify-center rounded-2xl border border-dashed border-red-500/35 bg-[#0e0b0b] p-3 text-center">
-                  <span className="font-dot text-lg text-red-400">
-                    {hero.avatar.placeholderLabel}
-                  </span>
-                  <span className="mt-1 font-mono text-[10px] leading-tight text-muted-foreground">
-                    {hero.avatar.placeholderHint}
-                  </span>
-                </div>
-              )}
-
+              <AnimatedAvatar src={hero.avatar.src} alt={hero.avatar.alt} />
               <h1
                 id="hero-heading"
-                className="font-dot text-[2rem] leading-[2.4rem] tracking-[-0.02em] text-foreground sm:text-[2.5rem] sm:leading-[3rem]"
+                className="font-dot text-[clamp(1.4rem,7.45vw,2.5rem)] leading-tight text-foreground"
               >
                 {hero.heading}
               </h1>
-
               <div className="flex flex-col gap-3">
-                {hero.bioParagraphs.map((paragraph, idx) => (
-                  <p
-                    key={idx}
-                    className="text-[17px] font-medium leading-relaxed text-muted-foreground sm:text-[18px]"
-                  >
+                {hero.bioParagraphs.map((paragraph) => (
+                  <p key={paragraph} className="text-[clamp(1rem,4.25vw,1.125rem)] leading-relaxed font-medium text-pretty text-muted-foreground">
                     {renderTextWithInlineLinks(paragraph, site.inlineLinks)}
                   </p>
                 ))}
               </div>
-
-              {activeHeroActions.length > 0 && (
-                <div className="mt-1 flex flex-wrap items-center gap-3.5">
-                  {activeHeroActions.map((action) => (
-                    <PixelBadgeButton key={action.label} action={action} />
-                  ))}
-                </div>
-              )}
-
-              {site.showGithubCalendar && hero.githubUsername && (
-                <div className="pt-4">
-                  <GitHubCalendar username={hero.githubUsername} />
-                </div>
-              )}
+              <div className="mt-1 grid grid-cols-3 gap-1.5 sm:flex sm:gap-3.5">
+                {hero.actions.map((action) => (
+                  <PixelBadgeButton key={action.label} action={action} compact />
+                ))}
+              </div>
+              <div className="pt-4">
+                <GitHubCalendar username={hero.githubUsername} />
+              </div>
             </section>
 
-            {/* 2. Gallery */}
-            {showGallery && (
-              <RevealSection id="gallery" labelledBy="gallery-heading" className="flex flex-col gap-4">
-                <SectionHeading
-                  id="gallery-heading"
-                  prefix={gallery.headingPrefix}
-                  accent={gallery.headingAccent}
-                />
-                {gallery.subtitle && (
-                  <p className="text-[17px] font-medium leading-relaxed text-muted-foreground sm:text-[18px]">
-                    {gallery.subtitle}
-                  </p>
-                )}
+            <RevealSection id="projects" labelledBy="projects-heading" className="flex flex-col gap-6">
+              <SectionHeading
+                id="projects-heading"
+                prefix={featuredProjects.headingPrefix}
+                accent={featuredProjects.headingAccent}
+              />
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {featuredProjects.items.map((project) => (
+                  <ProjectCard key={project.slug} project={project} />
+                ))}
+              </div>
+            </RevealSection>
 
-                <div className="gallery-wrap mt-2 w-full">
-                  <div className="gallery-bento">
-                    {visibleGalleryItems.map((item) => {
-                      const hasImg = item.src.trim().length > 0;
-                      return (
-                        <div
-                          key={item.id}
-                          className={`group relative overflow-hidden rounded-2xl border transition-colors duration-300 ${
-                            hasImg
-                              ? "border-white/10 bg-[#0e0b0b] hover:border-red-500/35"
-                              : "card-dot-grid border-dashed border-white/15 hover:border-red-500/35"
-                          } ${item.spanClass}`}
+            <RevealSection id="gallery" labelledBy="gallery-heading" className="flex flex-col gap-6">
+              <SectionHeading
+                id="gallery-heading"
+                prefix={gallery.headingPrefix}
+                accent={gallery.headingAccent}
+              />
+              <Gallery items={gallery.items} />
+            </RevealSection>
+
+            <RevealSection id="open-source" labelledBy="source-heading" className="flex flex-col gap-6">
+              <SectionHeading id="source-heading" prefix="Open " accent="source." />
+              <a
+                href={contribution.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glass-soft flex flex-col gap-2 rounded-2xl p-5 transition-colors hover:border-red-400/60"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-lg font-medium">{contribution.title}</h3>
+                  <span className="inline-flex items-center gap-1.5 text-sm text-red-400">
+                    {contribution.label} <ExternalArrowIcon />
+                  </span>
+                </div>
+                <p className="text-sm leading-relaxed text-muted-foreground">{contribution.description}</p>
+              </a>
+            </RevealSection>
+
+            <RevealSection id="skills" labelledBy="skills-heading" className="flex flex-col gap-4">
+              <SectionHeading
+                id="skills-heading"
+                prefix={skills.headingPrefix}
+                accent={skills.headingAccent}
+              />
+              <div className="mt-2 flex flex-col gap-6">
+                {skills.groups.map((group) => (
+                  <div key={group.category} className="flex flex-wrap gap-3">
+                    {group.items.map((skill) => {
+                      const content = (
+                        <span className="inline-flex h-[34px] items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 text-sm font-medium text-foreground/90 transition-all duration-200 hover:border-red-500/45 hover:bg-red-500/15">
+                          <SkillIcon iconKey={skill.iconKey} />
+                          <span>{skill.name}</span>
+                        </span>
+                      );
+
+                      return skill.href ? (
+                        <a
+                          key={skill.name}
+                          href={skill.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex no-underline"
                         >
-                          {hasImg ? (
-                            <Image
-                              src={item.src}
-                              alt={item.alt}
-                              fill
-                              unoptimized
-                              sizes="(max-width: 640px) 50vw, 240px"
-                              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
-                              <span className="rounded-full border border-white/10 bg-[#0a0808]/80 px-2.5 py-1 font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
-                                {item.placeholderLabel}
-                              </span>
-                            </div>
-                          )}
-                        </div>
+                          {content}
+                        </a>
+                      ) : (
+                        <span key={skill.name} className="inline-flex">
+                          {content}
+                        </span>
                       );
                     })}
                   </div>
-                </div>
-              </RevealSection>
-            )}
+                ))}
+              </div>
+            </RevealSection>
 
-            {/* 3. Contact */}
-            {showContact && (
-              <RevealSection id="contact" className="flex flex-col gap-4">
-                <div
-                  aria-label="Contact links"
-                  className="flex flex-wrap items-center gap-3.5"
-                >
-                  {activeContactLinks.map((link) => (
-                    <PixelBadgeButton key={link.label} action={link} />
-                  ))}
-                  {placeholderContactLinks.map((placeholder) => (
-                    <PlaceholderBadgeChip key={placeholder.label} action={placeholder} />
-                  ))}
-                </div>
-              </RevealSection>
-            )}
+            <RevealSection id="contact" labelledBy="contact-heading" className="flex flex-col gap-4">
+              <SectionHeading id="contact-heading" prefix="Get in " accent="touch." />
+              <p className="text-[17px] leading-relaxed text-muted-foreground sm:text-[18px]">
+                Have a project in mind or need a teammate for a hackathon? I’d love to hear from you.
+              </p>
+              <div className="grid grid-cols-2 gap-2 max-sm:[&>a:last-child]:col-span-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
+                {contact.links.map((link) => (
+                  <PixelBadgeButton key={link.label} action={link} />
+                ))}
+              </div>
+            </RevealSection>
 
-            {/* 4. Skills & Stack */}
-            {showSkills && (
-              <RevealSection id="skills" labelledBy="skills-heading" className="flex flex-col gap-4">
-                <SectionHeading
-                  id="skills-heading"
-                  prefix={skills.headingPrefix}
-                  accent={skills.headingAccent}
-                />
-                <p className="text-[17px] font-medium leading-relaxed text-muted-foreground sm:text-[18px]">
-                  {skills.subtitle}
-                </p>
-
-                <div className="mt-2 flex flex-col gap-6">
-                  {visibleSkillsGroups.map((group) => (
-                    <div key={group.category} className="flex flex-wrap gap-3">
-                      {group.items.map((skill) => {
-                        const content = (
-                          <span className="inline-flex h-[34px] items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 text-sm font-medium text-foreground/90 transition-all duration-200 hover:border-red-500/45 hover:bg-red-500/15">
-                            <SkillIcon iconKey={skill.iconKey} />
-                            <span>{skill.name}</span>
-                          </span>
-                        );
-
-                        return skill.href ? (
-                          <a
-                            key={skill.name}
-                            href={skill.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex no-underline"
-                          >
-                            {content}
-                          </a>
-                        ) : (
-                          <span key={skill.name} className="inline-flex">
-                            {content}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              </RevealSection>
-            )}
-
-            {/* Curved Bezier marquee arc */}
-            {site.showEndAnimations && (
-              <RevealSection className="flex flex-col">
-                <BezierMarquee />
-              </RevealSection>
-            )}
-
-            {/* 5. Featured Projects */}
-            {showProjects && (
-              <RevealSection id="projects" labelledBy="projects-heading" className="flex flex-col gap-4">
-                <SectionHeading
-                  id="projects-heading"
-                  prefix={featuredProjects.headingPrefix}
-                  accent={featuredProjects.headingAccent}
-                />
-                <p className="text-[17px] font-medium leading-relaxed text-muted-foreground sm:text-[18px]">
-                  {featuredProjects.subtitle}
-                </p>
-
-                {/* Two-column cutout card grid on desktop */}
-                <div className="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {visibleProjects.map((project) => (
-                    <div
-                      key={project.slug}
-                      className="md:last:odd:col-span-2 md:last:odd:mx-auto md:last:odd:w-[calc(50%-0.5rem)]"
-                    >
-                      <ProjectCard project={project} />
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-3.5">
-                  <PixelBadgeButton
-                    action={{
-                      label: "View on GitHub",
-                      href: credits.githubUrl,
-                      icon: "github",
-                      variant: "red",
-                    }}
-                  />
-                </div>
-              </RevealSection>
-            )}
-
-            {/* Session & Total Time Spent Timers */}
-            {site.showEndAnimations && (
-              <RevealSection className="flex flex-col">
-                <SessionTimer />
-              </RevealSection>
-            )}
+            <RevealSection className="flex flex-col">
+              <SessionTimer />
+            </RevealSection>
 
             {/* Footer / Credits inside the glass panel */}
             <footer id="credits" className="flex flex-col gap-6 pt-2">
               <hr className="dotted-divider" />
 
-              <dl className="mx-auto grid w-full max-w-md grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+              <dl className="mx-auto grid w-full max-w-md grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm max-[420px]:grid-cols-1 max-[420px]:text-center max-[420px]:[&>dt]:mt-2 max-[420px]:[&>dt]:text-center">
                 <dt className="text-right text-muted-foreground">Crafted by</dt>
                 <dd className="font-medium text-red-500">{credits.craftedBy}</dd>
 
@@ -378,6 +250,18 @@ export default function HomePage() {
                   </a>
                 </dd>
 
+                <dt className="text-right text-muted-foreground">Substack</dt>
+                <dd>
+                  <a
+                    href={credits.substackUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground/85 underline-offset-4 transition-colors hover:text-red-400 hover:underline"
+                  >
+                    @parmeshar
+                  </a>
+                </dd>
+
                 <dt className="text-right text-muted-foreground">Built with</dt>
                 <dd className="min-w-0 text-foreground/80">{credits.stackSummary}</dd>
               </dl>
@@ -386,7 +270,7 @@ export default function HomePage() {
         </main>
 
         {/* Bottom animated dot-wave canvas attached to glass panel */}
-        {site.showEndAnimations && <FooterCrowdCanvas />}
+        <FooterCrowdCanvas />
 
         {/* Oversized faded Doto watermark wordmark at bottom */}
         <div
@@ -432,7 +316,7 @@ export default function HomePage() {
       {/* Subtle progressive bottom viewport fade */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 left-0 z-20 h-16 w-full bg-gradient-to-t from-[#0a0808] via-[#0a0808]/60 to-transparent"
+        className="pointer-events-none fixed bottom-0 left-0 z-20 h-7 w-full bg-gradient-to-t from-[#0a0808] via-[#0a0808]/60 to-transparent sm:h-12"
       />
     </>
   );

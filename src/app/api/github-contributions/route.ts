@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { cacheLife } from "next/cache";
 
 interface ContributionDay {
   date: string;
@@ -38,23 +39,16 @@ function parseGitHubContributionsHtml(html: string): ContributionDay[] {
   return days;
 }
 
-export async function GET(request: Request) {
-  await connection();
-
-  const { searchParams } = new URL(request.url);
-  const rawUsername = searchParams.get("username") ?? "parmesharazeez";
-  const username = rawUsername.replace(/[^a-zA-Z0-9-]/g, "");
-
-  if (!username) {
-    return Response.json({ error: "Invalid username" }, { status: 400 });
-  }
+async function getActivity(username: string) {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 900, expire: 3600 });
 
   // Primary: fetch directly from GitHub's live contributions endpoint (no 3rd-party CDN lag)
   try {
     const ghRes = await fetch(
       `https://github.com/users/${encodeURIComponent(username)}/contributions`,
       {
-        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
         headers: {
           "User-Agent": "parmeshar-portfolio",
           Accept: "text/html",
@@ -66,10 +60,7 @@ export async function GET(request: Request) {
       const html = await ghRes.text();
       const contributions = parseGitHubContributionsHtml(html);
       if (contributions.length > 0) {
-        return Response.json(
-          { source: "github-live", contributions },
-          { headers: { "Cache-Control": "no-store, max-age=0" } }
-        );
+        return { source: "github-live", contributions };
       }
     }
   } catch {
@@ -80,24 +71,42 @@ export async function GET(request: Request) {
   try {
     const apiRes = await fetch(
       `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`,
-      { cache: "no-store" }
+      { signal: AbortSignal.timeout(5000) }
     );
 
     if (apiRes.ok) {
       const data = (await apiRes.json()) as { contributions?: ContributionDay[] };
-      if (Array.isArray(data.contributions)) {
-        return Response.json(
-          { source: "jogruber-fallback", contributions: data.contributions },
-          { headers: { "Cache-Control": "no-store, max-age=0" } }
-        );
+      if (Array.isArray(data.contributions) && data.contributions.length > 0) {
+        return { source: "jogruber-fallback", contributions: data.contributions };
       }
     }
   } catch {
     // Handled below
   }
 
-  return Response.json(
-    { error: "Unable to fetch GitHub contributions" },
-    { status: 502, headers: { "Cache-Control": "no-store, max-age=0" } }
-  );
+  throw new Error("GitHub activity unavailable");
+}
+
+export async function GET(request: Request) {
+  await connection();
+
+  const { searchParams } = new URL(request.url);
+  const rawUsername = searchParams.get("username") ?? "parmesharazeez";
+  const username = rawUsername.replace(/[^a-zA-Z0-9-]/g, "");
+
+  if (!username) {
+    return Response.json({ error: "Invalid username" }, { status: 400 });
+  }
+
+  try {
+    const activity = await getActivity(username);
+    return Response.json(activity, {
+      headers: { "Cache-Control": "public, max-age=300, s-maxage=900" },
+    });
+  } catch {
+    return Response.json(
+      { error: "Unable to fetch GitHub contributions" },
+      { status: 502, headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
+  }
 }

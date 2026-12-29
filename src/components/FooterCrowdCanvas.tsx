@@ -100,12 +100,6 @@ export function FooterCrowdCanvas() {
       }
     };
 
-    if (reducedMotion.matches) {
-      draw(0);
-      window.addEventListener("resize", resize);
-      return () => window.removeEventListener("resize", resize);
-    }
-
     const handlePointerMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
@@ -118,12 +112,33 @@ export function FooterCrowdCanvas() {
       rafId = window.requestAnimationFrame(loop);
     };
 
-    window.addEventListener("resize", resize);
+    let onScreen = false;
+    const syncAnimation = () => {
+      window.cancelAnimationFrame(rafId);
+      if (!onScreen || document.hidden) return;
+      if (reducedMotion.matches) draw(0);
+      else rafId = window.requestAnimationFrame(loop);
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      syncAnimation();
+    });
+    const handleResize = () => {
+      resize();
+      syncAnimation();
+    };
+    observer.observe(canvas);
+    reducedMotion.addEventListener("change", syncAnimation);
+    document.addEventListener("visibilitychange", syncAnimation);
+    window.addEventListener("resize", handleResize);
     canvas.addEventListener("pointermove", handlePointerMove, { passive: true });
-    rafId = window.requestAnimationFrame(loop);
 
     return () => {
-      window.removeEventListener("resize", resize);
+      observer.disconnect();
+      reducedMotion.removeEventListener("change", syncAnimation);
+      document.removeEventListener("visibilitychange", syncAnimation);
+      window.removeEventListener("resize", handleResize);
       canvas.removeEventListener("pointermove", handlePointerMove);
       window.cancelAnimationFrame(rafId);
     };

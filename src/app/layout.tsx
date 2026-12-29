@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Doto, DotGothic16 } from "next/font/google";
+import { DM_Sans, Doto, DotGothic16, Silkscreen } from "next/font/google";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -11,6 +11,13 @@ const dmSans = DM_Sans({
 const doto = Doto({
   subsets: ["latin"],
   variable: "--font-dot",
+  display: "swap",
+});
+
+const arcade = Silkscreen({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-arcade",
   display: "swap",
 });
 
@@ -27,9 +34,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Parmeshar — Developer",
+  title: "Parmeshar — Developer & Google Campus Ambassador",
   description:
-    "Parmeshar is a developer who enjoys building useful things and working with TypeScript, React, and Three.js.",
+    "Developer in India, Google Campus Ambassador, and founder of Zyreon. Explore my web projects, open-source work, and writing on Still Building.",
   applicationName: "Parmeshar",
   authors: [{ name: "Parmeshar", url: "https://github.com/parmesharazeez" }],
 };
@@ -38,8 +45,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${dmSans.variable} ${doto.variable} ${dotGothic16.variable} dark`}
+      className={`${dmSans.variable} ${doto.variable} ${dotGothic16.variable} ${arcade.variable} dark`}
     >
       <body
         suppressHydrationWarning

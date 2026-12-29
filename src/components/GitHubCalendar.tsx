@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ContributionSnake } from "./ContributionSnake";
 
 interface ContributionDay {
   date: string;
@@ -20,7 +21,13 @@ const LEVEL_COLORS: Record<0 | 1 | 2 | 3 | 4, string> = {
   4: "bg-[#f87171]",
 };
 
-const WEEK_COUNT = 32;
+const narrowQuery = "(max-width: 639px)";
+
+function subscribeToWidth(update: () => void) {
+  const query = window.matchMedia(narrowQuery);
+  query.addEventListener("change", update);
+  return () => query.removeEventListener("change", update);
+}
 
 function groupIntoSundayWeeks(days: ContributionDay[]): (ContributionDay | null)[][] {
   if (days.length === 0) return [];
@@ -41,10 +48,18 @@ function groupIntoSundayWeeks(days: ContributionDay[]): (ContributionDay | null)
     weeks.push(currentWeek);
   }
 
-  return weeks.slice(-WEEK_COUNT);
+  return weeks;
 }
 
 export function GitHubCalendar({ username }: { username: string }) {
+  const narrow = useSyncExternalStore(
+    subscribeToWidth,
+    () => window.matchMedia(narrowQuery).matches,
+    () => false
+  );
+  const weekCount = narrow ? 14 : 32;
+  const [playing, setPlaying] = useState(false);
+  const playButton = useRef<HTMLButtonElement>(null);
   const [days, setDays] = useState<ContributionDay[] | null>(null);
   const [hovered, setHovered] = useState<ContributionDay | null>(null);
   const [failed, setFailed] = useState(false);
@@ -53,48 +68,35 @@ export function GitHubCalendar({ username }: { username: string }) {
     let active = true;
     const controller = new AbortController();
 
-    const fetchContributions = () => {
-      fetch(
-        `/api/github-contributions?username=${encodeURIComponent(username)}&t=${Date.now()}`,
-        { cache: "no-store", signal: controller.signal }
-      )
-        .then((res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return res.json() as Promise<ApiResponse>;
-        })
-        .then((data) => {
-          if (!active) return;
-          const list = Array.isArray(data.contributions) ? data.contributions : [];
-          setDays(list);
-          setFailed(false);
-        })
-        .catch((err: unknown) => {
-          if (!active || (err instanceof Error && err.name === "AbortError")) return;
-          setFailed(true);
-        });
-    };
-
-    fetchContributions();
-
-    // Keep live when user returns to the tab after pushing commits
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") {
-        fetchContributions();
-      }
-    };
-    document.addEventListener("visibilitychange", handleVisibility);
+    fetch(
+      `/api/github-contributions?username=${encodeURIComponent(username)}`,
+      { signal: controller.signal }
+    )
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<ApiResponse>;
+      })
+      .then((data) => {
+        if (!active) return;
+        const list = Array.isArray(data.contributions) ? data.contributions : [];
+        setDays(list);
+        setFailed(false);
+      })
+      .catch((err: unknown) => {
+        if (!active || (err instanceof Error && err.name === "AbortError")) return;
+        setFailed(true);
+      });
 
     return () => {
       active = false;
       controller.abort();
-      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [username]);
 
   const { weeks, monthLabels, totalRecent } = useMemo(() => {
     if (!days || days.length === 0) {
       const placeholderWeeks: (ContributionDay | null)[][] = Array.from(
-        { length: WEEK_COUNT },
+        { length: weekCount },
         (_, wIdx) =>
           Array.from({ length: 7 }, (_, dIdx) => ({
             date: `placeholder-${wIdx}-${dIdx}`,
@@ -105,7 +107,7 @@ export function GitHubCalendar({ username }: { username: string }) {
       return { weeks: placeholderWeeks, monthLabels: [], totalRecent: 0 };
     }
 
-    const cols = groupIntoSundayWeeks(days);
+    const cols = groupIntoSundayWeeks(days).slice(-weekCount);
     const labels: { colIndex: number; label: string }[] = [];
     let lastMonth = "";
 
@@ -116,7 +118,7 @@ export function GitHubCalendar({ username }: { username: string }) {
         month: "short",
         timeZone: "UTC",
       });
-      if (month !== lastMonth) {
+      if (month !== lastMonth && colIndex < cols.length - 1 && (colIndex === 0 || colIndex >= 2)) {
         labels.push({ colIndex, label: month });
         lastMonth = month;
       }
@@ -128,7 +130,22 @@ export function GitHubCalendar({ username }: { username: string }) {
     );
 
     return { weeks: cols, monthLabels: labels, totalRecent: total };
-  }, [days]);
+  }, [days, weekCount]);
+
+  const levels = useMemo(() => weeks.flat().map((day) => day?.level ?? 0), [weeks]);
+
+  if (playing) {
+    return (
+      <ContributionSnake
+        key={weekCount}
+        levels={levels}
+        onExit={() => {
+          setPlaying(false);
+          requestAnimationFrame(() => playButton.current?.focus({ preventScroll: true }));
+        }}
+      />
+    );
+  }
 
   if (failed && !days) {
     return (
@@ -147,10 +164,10 @@ export function GitHubCalendar({ username }: { username: string }) {
   }
 
   return (
-    <div id="github" className="w-full overflow-x-auto pb-1">
-      <div className="min-w-[600px] select-none">
+    <div id="github" className="w-full pb-1">
+      <div className="select-none">
         {/* Month headers */}
-        <div className="relative mb-2 ml-8 h-4 text-[11px] text-[#8a7f7f]">
+        <div className="relative mb-2 ml-8 h-4 text-[11px] text-muted-foreground">
           {monthLabels.map((m) => (
             <span
               key={`${m.label}-${m.colIndex}`}
@@ -164,7 +181,7 @@ export function GitHubCalendar({ username }: { username: string }) {
 
         <div className="flex items-start gap-2">
           {/* Day-of-week labels */}
-          <div className="grid w-6 shrink-0 grid-rows-7 gap-[5px] text-[10px] leading-[13px] text-[#8a7f7f]">
+          <div className="grid w-6 shrink-0 self-stretch grid-rows-7 gap-[5px] text-[10px] leading-[13px] text-muted-foreground">
             <span aria-hidden="true" />
             <span>Mon</span>
             <span aria-hidden="true" />
@@ -185,7 +202,7 @@ export function GitHubCalendar({ username }: { username: string }) {
               <div key={wIdx} className="grid grid-rows-7 gap-[5px]">
                 {week.map((day, dIdx) => {
                   if (!day) {
-                    return <span key={`empty-${wIdx}-${dIdx}`} className="aspect-square w-full max-w-[13px]" />;
+                    return <span key={`empty-${wIdx}-${dIdx}`} className="h-[13px] w-full max-w-[13px]" />;
                   }
                   const isReal = !day.date.startsWith("placeholder");
                   return (
@@ -194,7 +211,7 @@ export function GitHubCalendar({ username }: { username: string }) {
                       onMouseEnter={() => isReal && setHovered(day)}
                       onMouseLeave={() => setHovered(null)}
                       title={isReal ? `${day.count} contributions on ${day.date}` : undefined}
-                      className={`aspect-square w-full max-w-[13px] rounded-full transition-transform duration-150 ${
+                      className={`h-[13px] w-full max-w-[13px] rounded-full transition-transform duration-150 ${
                         LEVEL_COLORS[day.level]
                       } ${isReal ? "hover:scale-125" : "opacity-60"}`}
                     />
@@ -206,15 +223,29 @@ export function GitHubCalendar({ username }: { username: string }) {
         </div>
 
         {/* Footer legend + live hover readout */}
-        <div className="mt-3 flex items-center justify-between text-[11px] text-[#8a7f7f]">
+        <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
           <span>
             {hovered
               ? `${hovered.count} contribution${hovered.count === 1 ? "" : "s"} on ${hovered.date}`
               : days
-                ? `${totalRecent} contributions in the last ${WEEK_COUNT} weeks`
+                ? `${totalRecent} contributions in the last ${weekCount} weeks`
                 : `Loading @${username} contributions…`}
           </span>
-          <div className="flex items-center gap-1.5" aria-hidden="true">
+          <button
+            type="button"
+            ref={playButton}
+            onClick={() => {
+              setHovered(null);
+              setPlaying(true);
+            }}
+            className="font-arcade inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/5 px-2.5 text-xs text-red-300 sm:text-sm transition-colors hover:border-red-400 hover:bg-red-500/15 sm:ml-auto sm:mr-3"
+          >
+            <svg aria-hidden="true" width="9" height="11" viewBox="0 0 9 11" fill="currentColor">
+              <path d="M0 0h2v1h2v1h2v2h2v1h1v1H8v1H6v2H4v1H2v1H0z" />
+            </svg>
+            Play Snake
+          </button>
+          <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
             <span>Less</span>
             {([0, 1, 2, 3, 4] as const).map((lvl) => (
               <span key={lvl} className={`inline-block size-2.5 rounded-full ${LEVEL_COLORS[lvl]}`} />

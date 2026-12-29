@@ -64,7 +64,7 @@ body::after {
   transform: translateZ(0);
   background-image: radial-gradient(circle, var(--dot) 1.2px, transparent 1.8px);
   background-size: 14px 14px;
-  opacity: 0.55;
+  opacity: 0.38;
   -webkit-mask-image: linear-gradient(to bottom left, #000 0% 14%, transparent 58%);
   mask-image: linear-gradient(to bottom left, #000 0% 14%, transparent 58%);
 }
@@ -79,7 +79,7 @@ html::after {
   transform: translateZ(0);
   background-image: radial-gradient(circle, var(--dot) 2.5px, transparent 3.2px);
   background-size: 14px 14px;
-  opacity: 0.72;
+  opacity: 0.27;
   -webkit-mask-image: linear-gradient(to bottom left, #000 0%, transparent 32%);
   mask-image: linear-gradient(to bottom left, #000 0%, transparent 32%);
 }
@@ -89,7 +89,11 @@ html::after {
   background: var(--panel-bg);
   border: 1px dotted var(--panel-border);
   box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(8px);
+}
+
+/* Keep the moving page on a single layer over a fixed, softly shaded background. */
+main.glass {
+  background: rgba(5, 4, 4, 0.93);
 }
 
 .glass-soft {
@@ -104,6 +108,10 @@ html::after {
 }
 
 /* Typography helpers */
+.font-arcade {
+  font-family: var(--font-arcade), ui-monospace, monospace;
+}
+
 .font-dot {
   font-family: var(--font-dot), ui-monospace, monospace;
   font-weight: 900;
@@ -112,13 +120,6 @@ html::after {
 
 .font-gothic {
   font-family: var(--font-gothic), ui-monospace, monospace;
-}
-
-/* Subtle card surface dot-grid backdrop */
-.card-dot-grid {
-  background-color: #0e0b0b;
-  background-image: radial-gradient(circle, rgba(245, 32, 39, 0.24) 1px, transparent 1.4px);
-  background-size: 14px 14px;
 }
 
 /* Gallery responsive bento grid matching reference */
@@ -173,49 +174,20 @@ html::after {
   animation: status-pulse 2.4s ease-in-out infinite;
 }
 
-/* Gentle scroll reveal */
-.reveal-section {
-  opacity: 0;
-  filter: blur(6px);
-  transform: translateY(14px);
-  transition:
-    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-}
+/* Render content by default, including when scripts are unavailable. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 
-.reveal-section[data-visible="true"] {
-  opacity: 1;
-  filter: blur(0px);
-  transform: translateY(0);
-}
-
-/* Curved Bezier marquee arc */
-@keyframes bezier-arc {
-  0% {
-    offset-distance: 0%;
+  .reveal-section[data-visible="false"]:not(:focus-within):not(:target) {
     opacity: 0;
+    transform: translateY(6px);
   }
-  12% {
-    opacity: 1;
-  }
-  88% {
-    opacity: 1;
-  }
-  100% {
-    offset-distance: 100%;
-    opacity: 0;
-  }
-}
 
-.bezier-arc-card {
-  offset-path: path("M -40 160 C 180 20 540 20 760 160");
-  offset-rotate: auto;
-  animation: bezier-arc 20s linear infinite;
-}
-
-.bezier-arc-card:hover {
-  animation-play-state: paused;
+  .reveal-section[data-visible="true"] {
+    transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+  }
 }
 
 /* Cycling avatar frame animations */
@@ -305,21 +277,63 @@ button:focus-visible {
   border-radius: 6px;
 }
 
-/* Custom website-themed cursor on desktop fine-pointer devices */
-@media (pointer: fine) {
-  html,
+/* The OS draws the pointer at the true hotspot, even between animation frames. */
+.cursor-halo {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
   body {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2L17.5 12L10.8 13.6L7.8 20L3 2Z' fill='%230a0808' stroke='%23ef4444' stroke-width='1.75' stroke-linejoin='round'/%3E%3Ccircle cx='4.2' cy='3.2' r='1.1' fill='%23f87171'/%3E%3C/svg%3E") 3 2, auto !important;
+    cursor: url("/cursor.svg") 3 2, auto;
   }
 
   a,
   button,
   [role="button"],
-  .cursor-pointer,
-  a *,
-  button *,
-  [role="button"] * {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2L17.5 12L10.8 13.6L7.8 20L3 2Z' fill='%23991b1b' stroke='%23f1eded' stroke-width='1.65' stroke-linejoin='round'/%3E%3Ccircle cx='4.2' cy='3.2' r='1.1' fill='%23ffffff'/%3E%3C/svg%3E") 3 2, pointer !important;
+  .cursor-pointer {
+    cursor: url("/cursor-active.svg") 3 2, pointer;
+  }
+
+  .gallery-bento button {
+    cursor: zoom-in;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cursor-halo {
+      display: block;
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100001;
+      opacity: 0;
+      transition: opacity 120ms ease;
+    }
+
+    .cursor-halo[data-active] {
+      opacity: 1;
+    }
+
+    .cursor-halo::before {
+      content: "";
+      position: absolute;
+      inset: -13px;
+      border: 1px solid rgb(255 109 109 / 45%);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgb(239 68 68 / 12%);
+      transition: transform 160ms ease-out, border-color 160ms, background-color 160ms;
+    }
+
+    .cursor-halo[data-active="link"]::before {
+      transform: scale(1.45);
+      border-color: rgb(255 119 119 / 85%);
+      background: rgb(239 68 68 / 8%);
+    }
+
+    .cursor-halo[data-pressed]::before {
+      transform: scale(0.74);
+      transition-duration: 65ms;
+    }
   }
 }
 
@@ -331,7 +345,6 @@ button:focus-visible {
 
   .animate-nudge,
   .status-dot,
-  .bezier-arc-card,
   .pfp-aura-pulse,
   .pfp-dash-march,
   .pfp-scanline,
@@ -354,4 +367,9 @@ button:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: contain;
 }

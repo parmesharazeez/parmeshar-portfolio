@@ -3,44 +3,56 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
+function setupWheelScroll() {
+  const lenis = new Lenis({
+    lerp: 0.155,
+    smoothWheel: true,
+    syncTouch: false,
+  });
+
+  // Run frames only while easing a wheel gesture. Links and touch use browser scrolling.
+  let frame = 0;
+  function tick(time: number) {
+    lenis.raf(Math.max(time, lenis.time));
+    frame = lenis.isScrolling === "smooth" ? requestAnimationFrame(tick) : 0;
+  }
+
+  lenis.on("virtual-scroll", ({ event }) => {
+    if (event.type !== "wheel" || frame) return;
+    // Start a new gesture without including time spent idle in the first frame.
+    lenis.raf(performance.now());
+    frame = requestAnimationFrame(tick);
+  });
+
+  function stopMomentum() {
+    if (lenis.isScrolling === "smooth") {
+      lenis.scrollTo(lenis.actualScroll, { immediate: true });
+    }
+  }
+
+  window.addEventListener("pointerdown", stopMomentum, { passive: true });
+  window.addEventListener("keydown", stopMomentum);
+  return () => {
+    window.removeEventListener("pointerdown", stopMomentum);
+    window.removeEventListener("keydown", stopMomentum);
+    cancelAnimationFrame(frame);
+    lenis.destroy();
+  };
+}
+
 export function SmoothScroll() {
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches) return;
-
-    const lenis = new Lenis({
-      lerp: 0.085,
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-    });
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
-    };
-    rafId = window.requestAnimationFrame(raf);
-
-    const handleAnchorClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
-      if (!anchor) return;
-      const hash = anchor.getAttribute("href");
-      if (!hash || hash === "#") return;
-      const dest = document.querySelector(hash);
-      if (!dest) return;
-
-      e.preventDefault();
-      lenis.scrollTo(dest as HTMLElement, { offset: -24, duration: 1.1 });
-      window.history.pushState(null, "", hash);
-    };
-
-    document.addEventListener("click", handleAnchorClick);
-
+    const desktop = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let teardown: (() => void) | undefined;
+    function sync() {
+      teardown?.();
+      teardown = desktop.matches ? setupWheelScroll() : undefined;
+    }
+    sync();
+    desktop.addEventListener("change", sync);
     return () => {
-      document.removeEventListener("click", handleAnchorClick);
-      window.cancelAnimationFrame(rafId);
-      lenis.destroy();
+      desktop.removeEventListener("change", sync);
+      teardown?.();
     };
   }, []);
 
