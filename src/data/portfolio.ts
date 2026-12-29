@@ -14,7 +14,7 @@ export interface ActionLink {
 export interface SkillItem {
   name: string;
   href?: string;
-  iconKey?:
+  iconKey:
     | "typescript"
     | "react"
     | "nextjs"
@@ -46,7 +46,7 @@ export interface ProjectItem {
   screenshotAlt: string;
 }
 
-const substackUrl = "https://stillbuildingbyparmeshar.substack.com/";
+const substackUrl = "https://substack.com/@parmeshar";
 const githubUrl = "https://github.com/parmesharazeez";
 const linkedinUrl = "https://www.linkedin.com/in/parmeshar/";
 const zyreonUrl = "https://zyreon.netlify.app/";
@@ -58,14 +58,12 @@ export const portfolioData = {
     topSubtitle: "Parmeshar",
     inlineLinks: {
       Zyreon: zyreonUrl,
-      "Still Building": substackUrl,
+      "Still Building": "https://stillbuildingbyparmeshar.substack.com/",
     },
   },
 
   nav: [
     { id: "projects", label: "Projects", href: "#projects" },
-    { id: "experience", label: "Experience", href: "#experience" },
-    { id: "recognition", label: "Recognition", href: "#recognition" },
     { id: "gallery", label: "Gallery", href: "#gallery" },
     { id: "skills", label: "Skills", href: "#skills" },
     { id: "contact", label: "Contact", href: "#contact" },
@@ -74,9 +72,9 @@ export const portfolioData = {
   hero: {
     heading: "hey, i’m parmeshar.",
     bioParagraphs: [
-      "I’m Parmeshar Azeez Singh Bawa, a first-year Computer Engineering student at Thapar (2026–2030). I build at the intersection of AI, software, and product.",
-      "I founded Zyreon to help emerging brands find their voice. I enjoy taking an idea from prototype to launch — our first Wallwave flag drop sold all 52 units.",
-      "I’m also a Google Gemini Student Ambassador. I share what I’m learning about building, technology, and the internet in Still Building.",
+      "I landed my first web dev internship at 15. Since then I’ve won four hackathons, built a 3D drone game, and taught my GitHub graph to play Snake.",
+      "As a Google Campus Ambassador, I run hands-on Gemini workshops. I share the wins and the false starts in Still Building.",
+      "I founded Zyreon and became my own client for Wallwave’s first drop. The whole campaign came down to “Would I hang this flag above my hostel bed?” All 52 sold.",
     ],
     avatar: {
       src: "/images/avatar.jpg",
@@ -160,10 +158,6 @@ export const portfolioData = {
         items: [
           { name: "TypeScript", href: "https://www.typescriptlang.org", iconKey: "typescript" },
           { name: "JavaScript", href: "https://developer.mozilla.org/en-US/docs/Web/JavaScript", iconKey: "javascript" },
-          { name: "Python" },
-          { name: "C" },
-          { name: "C++" },
-          { name: "SQL" },
           { name: "HTML", href: "https://developer.mozilla.org/en-US/docs/Web/HTML", iconKey: "html" },
           { name: "CSS", href: "https://developer.mozilla.org/en-US/docs/Web/CSS", iconKey: "css" },
         ],
@@ -179,23 +173,10 @@ export const portfolioData = {
         ],
       },
       {
-        category: "AI & automation",
-        items: [
-          { name: "OpenAI API" },
-          { name: "Function calling" },
-          { name: "Multi-step workflows" },
-          { name: "Prompt design" },
-        ],
-      },
-      {
         category: "Tooling",
-
         items: [
           { name: "Git", href: "https://git-scm.com", iconKey: "git" },
           { name: "GitHub", href: "https://github.com", iconKey: "github" },
-          { name: "REST APIs" },
-          { name: "VS Code" },
-          { name: "Codex" },
         ],
       },
     ] satisfies SkillGroup[],
@@ -210,7 +191,7 @@ export const portfolioData = {
         title: "Zyreon",
         role: "Founder",
         description:
-          "I founded Zyreon, a creative marketing agency for emerging brands. I built the web platform and client demo, combining product development with brand strategy.",
+          "I founded Zyreon to help brands find their voice. I built the site so founders can explore our work and try the client demo.",
         repoUrl: "https://github.com/parmesharazeez/zyreon-platform",
         codeLabel: "Original code",
         liveUrl: zyreonUrl,
@@ -233,131 +214,6 @@ export const portfolioData = {
       },
     ] satisfies ProjectItem[],
   },
-
-  additionalProjects: [
-    {
-      title: "CareerFlow",
-      category: "Agentic AI · voice interviewing",
-      description: "Built a résumé-to-job-description matching tool that identifies skill gaps, creates a seven-day preparation plan, and runs voice interviews with follow-up questions. Scores are explainable, with an offline fallback.",
-      context: "Product Space · Agentic AI Hackathon, 2026",
-      links: [
-        { label: "Try CareerFlow", href: "https://careerflow-jade-eta.vercel.app/" },
-        { label: "View code", href: githubUrl + "/careerflow" },
-      ],
-    },
-    {
-      title: "Campus Signal",
-      category: "Document processing",
-      description: "Built a prototype that extracts exam venue changes, deadlines and important updates from campus circulars, memos and poster screenshots.",
-      context: "PromptWars · OWASP TIET × Hack2skill, 2026",
-      links: [
-        { label: "View code", href: githubUrl + "/campus-signal" },
-      ],
-    },
-    {
-      title: "Wallwave",
-      category: "Product launch · growth",
-      description: "Helped launch and promote a limited-run KA flag drop for students. All 52 units sold.",
-      context: "Campus marketing, 2026",
-      links: [
-        { label: "Visit site", href: "https://wall-wave.vercel.app/" },
-      ],
-    },
-    {
-      title: "Agentic AI Pipeline",
-      category: "Python · OpenAI API",
-      description: "Built a task runner that selects functions, calls tools, and passes context during multi-step workflows, with fallback logic for failures.",
-      context: "Task orchestration",
-      links: [],
-    },
-    {
-      title: "Cosmican Hackathon",
-      category: "JavaScript · REST APIs",
-      description: "Built and deployed a responsive web prototype in 24 hours, separating the interface into reusable components and handling asynchronous API responses.",
-      context: "24-hour development challenge",
-      links: [],
-    },
-    {
-      title: "Cross-brand campaign",
-      category: "Brand strategy · advertising",
-      description: "Developed campaign messaging across food, fitness and lifestyle, adapting the creative direction for multiple channels for a Domino’s × PUMA × Cult.fit campaign concept.",
-      context: "Campaign strategy",
-      links: [],
-    },
-  ] satisfies {
-    title: string;
-    category: string;
-    description: string;
-    context: string;
-    links: { label: string; href: string }[];
-  }[],
-
-  experience: [
-    {
-      company: "Zyreon",
-      role: "Founder",
-      date: "Jun 2026 – Present",
-      description: "Lead product and web development while shaping brand strategy and creative work for emerging brands.",
-    },
-    {
-      company: "Tarahi India",
-      role: "Founder’s Office",
-      date: "Jul 2026 – Present",
-      description: "Work with leadership on product adoption and go-to-market planning at a startup incubated by NSRCEL, IIM Bangalore.",
-    },
-    {
-      company: "Hubalaba",
-      role: "Core Team Member",
-      date: "Jul 2026 – Present",
-      description: "Contribute to early product prototypes and software components; project details remain confidential.",
-    },
-    {
-      company: "YouVah",
-      role: "Web Development Intern",
-      date: "Dec 2024 – Jan 2025",
-      description: "Built responsive components for client-facing web applications and resolved cross-browser rendering issues.",
-    },
-  ],
-
-  education: {
-    institution: "Thapar Institute of Engineering & Technology",
-    degree: "B.E. in Computer Engineering",
-    date: "2026 – 2030 (expected)",
-    location: "Patiala, India",
-  },
-
-  recognition: [
-    {
-      title: "Google Gemini Student Ambassador",
-      detail: "Selected for Google's Gemini student ambassador programme.",
-      date: "2026",
-    },
-    {
-      title: "McKinsey.org Forward",
-      detail: "Accepted into the professional development programme.",
-      date: "Dec 2026",
-    },
-    {
-      title: "Saturnalia · Vibe Coding",
-      detail: "First place at Thapar Institute of Engineering & Technology.",
-      date: "2026",
-    },
-    {
-      title: "Tensor School of CS & AI Bootcamp",
-      detail: "National rank 1; awarded a ₹12 lakh scholarship.",
-      date: "",
-    },
-    {
-      title: "Newton School HeadStart",
-      detail: "Selected from a national pool of over 5,000 applicants.",
-      date: "2026",
-    },
-    {
-      title: "Competitive coding",
-      detail: "Competition wins at TSCA ’26, IISc Bengaluru Junior Code Clash ’23 and HPE CodeWars ’22.",
-      date: "2022 – 2026",
-    },
-  ],
 
   contribution: {
     title: "AgentBus Cockpit",

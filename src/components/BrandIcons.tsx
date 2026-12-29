@@ -18,7 +18,7 @@ export function ExternalArrowIcon({ className = "size-3.5" }: { className?: stri
   );
 }
 
-export function SkillIcon({ iconKey }: { iconKey: NonNullable<SkillItem["iconKey"]> }) {
+export function SkillIcon({ iconKey }: { iconKey: SkillItem["iconKey"] }) {
   switch (iconKey) {
     case "typescript":
       return (

@@ -34,9 +34,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Parmeshar Azeez Singh Bawa — Developer, Founder & Student",
+  title: "Parmeshar — Developer & Google Campus Ambassador",
   description:
-    "Computer Engineering student at Thapar, founder of Zyreon and Google Gemini Student Ambassador. Explore my AI and software projects, experience, open-source work, and writing on Still Building.",
+    "Developer in India, Google Campus Ambassador, and founder of Zyreon. Explore my web projects, open-source work, and writing on Still Building.",
   applicationName: "Parmeshar",
   authors: [{ name: "Parmeshar", url: "https://github.com/parmesharazeez" }],
 };
