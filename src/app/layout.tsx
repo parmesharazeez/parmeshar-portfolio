@@ -34,7 +34,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Parmeshar — Developer & Google Campus Ambassador",
+  title: "Parmeshar Azeez Singh Bawa",
   description:
     "Developer in India, Google Campus Ambassador, and founder of Zyreon. Explore my web projects, open-source work, and writing on Still Building.",
   applicationName: "Parmeshar",
