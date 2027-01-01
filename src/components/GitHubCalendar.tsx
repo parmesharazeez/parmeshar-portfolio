@@ -120,18 +120,22 @@ export function GitHubCalendar({ username }: { username: string }) {
     }
 
     const cols = groupIntoSundayWeeks(days).slice(-weekCount);
-    const labels: { colIndex: number; label: string }[] = [];
+    const labels: { colIndex: number; label: string; year: number }[] = [];
     let lastMonth = "";
 
     cols.forEach((col, colIndex) => {
-      const firstReal = col.find((d) => d !== null);
-      if (!firstReal) return;
-      const month = new Date(`${firstReal.date}T00:00:00Z`).toLocaleDateString("en-US", {
+      // A week can cross New Year's Day before the next Sunday column exists.
+      const latest = col.findLast((day) => day !== null);
+      if (!latest) return;
+      const date = new Date(`${latest.date}T00:00:00Z`);
+      const month = date.toLocaleDateString("en-US", {
         month: "short",
         timeZone: "UTC",
       });
-      if (month !== lastMonth && colIndex < cols.length - 1 && (colIndex === 0 || colIndex >= 2)) {
-        labels.push({ colIndex, label: month });
+      if (month !== lastMonth) {
+        // Omit a lone opening week if its label would crowd the next month.
+        if (colIndex === 1) labels.pop();
+        labels.push({ colIndex, label: month, year: date.getUTCFullYear() });
         lastMonth = month;
       }
     });
@@ -186,15 +190,18 @@ export function GitHubCalendar({ username }: { username: string }) {
       <div className="select-none">
         {/* Month headers */}
         <div className="relative mb-2 ml-8 h-4 text-[11px] text-muted-foreground">
-          {monthLabels.map((m) => (
-            <span
-              key={`${m.label}-${m.colIndex}`}
-              className="absolute top-0 leading-none"
-              style={{ left: `${(m.colIndex / weeks.length) * 100}%` }}
-            >
-              {m.label}
-            </span>
-          ))}
+          {monthLabels.map((m, index) => {
+            const newest = index === monthLabels.length - 1;
+            return (
+              <span
+                key={`${m.year}-${m.label}`}
+                className="absolute top-0 whitespace-nowrap leading-none"
+                style={newest ? { right: 0 } : { left: `${(m.colIndex / weeks.length) * 100}%` }}
+              >
+                {newest ? `${m.label} ${m.year}` : m.label}
+              </span>
+            );
+          })}
         </div>
 
         <div className="flex items-start gap-2">
