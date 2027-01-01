@@ -66,30 +66,42 @@ export function GitHubCalendar({ username }: { username: string }) {
 
   useEffect(() => {
     let active = true;
-    const controller = new AbortController();
+    let controller: AbortController | null = null;
 
-    fetch(
-      `/api/github-contributions?username=${encodeURIComponent(username)}`,
-      { signal: controller.signal }
-    )
-      .then((res) => {
+    async function refresh() {
+      if (!active || controller || document.visibilityState !== "visible") return;
+      const request = new AbortController();
+      controller = request;
+      try {
+        const res = await fetch(
+          `/api/github-contributions?username=${encodeURIComponent(username)}`,
+          { signal: request.signal, cache: "no-cache" }
+        );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<ApiResponse>;
-      })
-      .then((data) => {
+        const data = (await res.json()) as ApiResponse;
+        if (!Array.isArray(data.contributions) || data.contributions.length === 0) {
+          throw new Error("No contribution dates returned");
+        }
         if (!active) return;
-        const list = Array.isArray(data.contributions) ? data.contributions : [];
-        setDays(list);
+        setDays(data.contributions);
+        setHovered(null);
         setFailed(false);
-      })
-      .catch((err: unknown) => {
+      } catch (err: unknown) {
         if (!active || (err instanceof Error && err.name === "AbortError")) return;
         setFailed(true);
-      });
+      } finally {
+        if (controller === request) controller = null;
+      }
+    }
 
+    void refresh();
+    const timer = window.setInterval(refresh, 15 * 60 * 1000);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
       active = false;
-      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      controller?.abort();
     };
   }, [username]);
 
@@ -133,6 +145,12 @@ export function GitHubCalendar({ username }: { username: string }) {
   }, [days, weekCount]);
 
   const levels = useMemo(() => weeks.flat().map((day) => day?.level ?? 0), [weeks]);
+  const lastDate = days?.reduce((latest, day) => day.date > latest ? day.date : latest, "");
+  const through = lastDate
+    ? new Date(`${lastDate}T00:00:00Z`).toLocaleDateString("en-US", {
+        month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+      })
+    : null;
 
   if (playing) {
     return (
@@ -253,6 +271,11 @@ export function GitHubCalendar({ username }: { username: string }) {
             <span>More</span>
           </div>
         </div>
+        {through && (
+          <p className="mt-1 text-[10px] text-muted-foreground">
+            GitHub activity through {through}{failed ? " · refresh unavailable" : " · auto-refreshes every 15 min"}
+          </p>
+        )}
       </div>
     </div>
   );
