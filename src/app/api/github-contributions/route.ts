@@ -14,12 +14,12 @@ function parseGitHubContributionsHtml(html: string): ContributionDay[] {
   while ((tipMatch = tooltipRegex.exec(html)) !== null) {
     const id = tipMatch[1];
     const text = tipMatch[2].trim();
-    const numMatch = /^(\d+)\s+contribution/i.exec(text);
-    countsById.set(id, numMatch ? Number.parseInt(numMatch[1], 10) : 0);
+    const numMatch = /^(\d{1,3}(?:,\d{3})+|\d+)\s+contribution/i.exec(text);
+    countsById.set(id, numMatch ? Number.parseInt(numMatch[1].replaceAll(",", ""), 10) : 0);
   }
 
   const days: ContributionDay[] = [];
-  const tdRegex = /<td\b[^>]*\bclass="ContributionCalendar-day"[^>]*>/g;
+  const tdRegex = /<td\b[^>]*\sclass="(?:[^"]*\s)?ContributionCalendar-day(?:\s[^"]*)?"[^>]*>/g;
   let tdMatch: RegExpExecArray | null;
   while ((tdMatch = tdRegex.exec(html)) !== null) {
     const tag = tdMatch[0];
